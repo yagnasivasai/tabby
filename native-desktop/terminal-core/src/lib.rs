@@ -536,8 +536,14 @@ impl Session {
                 }
                 (first, (end - first) as usize)
             };
-            for (index, text) in lines[..count].iter().enumerate() {
-                if text.to_lowercase().contains(&needle) {
+            for (index, text) in lines[..count].iter_mut().enumerate() {
+                let matches = if text.is_ascii() {
+                    text.make_ascii_lowercase();
+                    text.contains(&needle)
+                } else {
+                    text.to_lowercase().contains(&needle)
+                };
+                if matches {
                     return Some((end - 1 - index as i32).saturating_neg().max(0) as u32);
                 }
             }

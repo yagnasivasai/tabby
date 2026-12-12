@@ -12,7 +12,15 @@ const MARKER: &str = "__RELAY_BENCH_END__";
 fn main() -> Result<()> {
     if std::env::args().nth(1).as_deref() == Some("--produce") {
         let mut out = BufWriter::with_capacity(16 * 1024, std::io::stdout().lock());
+        let ascii = std::env::args().nth(2).as_deref() == Some("--ascii");
         for line in 0..LINES {
+            if ascii {
+                writeln!(
+                    out,
+                    "\x1b[32mINFO\x1b[0m record {line} - terminal benchmark"
+                )?;
+                continue;
+            }
             writeln!(
                 out,
                 "\x1b[32mINFO\x1b[0m record {line} — 東京 — terminal benchmark"
@@ -25,12 +33,16 @@ fn main() -> Result<()> {
 
     let executable = std::env::current_exe()?;
     let started = Instant::now();
+    let mut producer_args = vec!["--produce".into()];
+    if std::env::args().nth(1).as_deref() == Some("--ascii") {
+        producer_args.push("--ascii".into());
+    }
     let session = Session::open(
         executable
             .to_str()
             .context("Benchmark path must be UTF-8")?
             .into(),
-        vec!["--produce".into()],
+        producer_args,
         std::env::current_dir()?.to_string_lossy().into_owned(),
         Size::checked(100, 28)?,
         25_000,
@@ -67,6 +79,25 @@ fn main() -> Result<()> {
                 if view.history_size != 25_000 {
                     bail!("Unexpected history size: {}", view.history_size);
                 }
+                if session.find_latest("INFO RECORD").is_none() {
+                    bail!("Case-insensitive history search missed a known record");
+                }
+                let mut scans = [0.0; 9];
+                for elapsed in &mut scans {
+                    let started = Instant::now();
+                    if session
+                        .find_latest("missing scrollback benchmark pattern")
+                        .is_some()
+                    {
+                        bail!("Unexpected history match");
+                    }
+                    *elapsed = started.elapsed().as_secs_f64() * 1000.0;
+                }
+                scans.sort_unstable_by(f64::total_cmp);
+                println!(
+                    "Full scrollback search: {:.2} ms median",
+                    scans[scans.len() / 2]
+                );
                 return Ok(());
             }
             if view.ended {

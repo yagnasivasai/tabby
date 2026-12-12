@@ -152,15 +152,18 @@ impl Element for TerminalElement {
             window.paint_quad(fill(bounds, rgb(default_background)));
             let bounds = grid_bounds(bounds);
             let Some(view) = frame.viewport else { return };
+            let font = crate::appearance::terminal_font(cx);
+            let mut text = String::with_capacity(view.columns);
             for (row, cells) in frame.cells.chunks_exact(view.columns).enumerate() {
                 let index = row * view.columns;
                 let y = bounds.origin.y + ROW_HEIGHT * row as f32;
                 paint_row(
                     window,
                     cx,
-                    bounds.origin.x,
-                    y,
+                    point(bounds.origin.x, y),
                     cells,
+                    &font,
+                    &mut text,
                     default_background,
                     index,
                     self.selection,
@@ -188,9 +191,10 @@ impl Element for TerminalElement {
 fn paint_row(
     window: &mut Window,
     cx: &mut App,
-    x: Pixels,
-    y: Pixels,
+    origin: Point<Pixels>,
     cells: &[DisplayCell],
+    base_font: &Font,
+    text: &mut String,
     default_background: u32,
     first: usize,
     selection: Option<(usize, usize)>,
@@ -213,7 +217,7 @@ fn paint_row(
         if color != default_background {
             window.paint_quad(fill(
                 Bounds::new(
-                    point(x + CELL_WIDTH * start as f32, y),
+                    point(origin.x + CELL_WIDTH * start as f32, origin.y),
                     size(CELL_WIDTH * (column - start) as f32, ROW_HEIGHT),
                 ),
                 rgb(color),
@@ -222,7 +226,6 @@ fn paint_row(
     }
 
     let mut column = 0;
-    let mut text = String::new();
     while let Some(cell) = cells.get(column).copied() {
         let start = column;
         column += 1;
@@ -233,7 +236,7 @@ fn paint_row(
             continue;
         }
         text.clear();
-        cell.append_text(&mut text);
+        cell.append_text(text);
         if cell.character.is_ascii() && cell.combining[0] == '\0' {
             while let Some(next) = cells.get(column).copied() {
                 if !next.character.is_ascii()
@@ -243,11 +246,11 @@ fn paint_row(
                 {
                     break;
                 }
-                next.append_text(&mut text);
+                next.append_text(text);
                 column += 1;
             }
         }
-        let mut font = crate::appearance::terminal_font(cx);
+        let mut font = base_font.clone();
         if cell.flags.contains(CellFlags::BOLD) {
             font.weight = FontWeight::BOLD;
         }
@@ -277,7 +280,7 @@ fn paint_row(
             text.is_ascii().then_some(CELL_WIDTH),
         );
         let _ = line.paint(
-            point(x + CELL_WIDTH * start as f32, y),
+            point(origin.x + CELL_WIDTH * start as f32, origin.y),
             ROW_HEIGHT,
             TextAlign::Left,
             None,
