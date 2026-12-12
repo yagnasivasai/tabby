@@ -4,10 +4,10 @@ fn main() {
             // A dock renders the terminal and SFTP together on the Windows UI thread.
             println!("cargo:rustc-link-arg=/STACK:8388608");
         }
-        println!("cargo:rerun-if-changed=tabby.rc");
-        println!("cargo:rerun-if-changed=assets/tabby.ico");
-        embed_resource::compile("tabby.rc", embed_resource::NONE)
+        println!("cargo:rerun-if-changed=relay.rc");
+        println!("cargo:rerun-if-changed=assets/relay.ico");
+        embed_resource::compile("relay.rc", embed_resource::NONE)
             .manifest_required()
-            .expect("embed Tabby's Windows icon");
+            .expect("embed Relay's Windows icon");
     }
 }

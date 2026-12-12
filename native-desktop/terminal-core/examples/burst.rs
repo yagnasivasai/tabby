@@ -1,13 +1,13 @@
 use anyhow::{Context, Result, bail};
+use relay_terminal_core::{Session, Size};
 use std::{
     io::{BufWriter, Write},
     thread,
     time::{Duration, Instant},
 };
-use tabby_terminal_core::{Session, Size};
 
 const LINES: usize = 250_000;
-const MARKER: &str = "__TABBY_BENCH_END__";
+const MARKER: &str = "__RELAY_BENCH_END__";
 
 fn main() -> Result<()> {
     if std::env::args().nth(1).as_deref() == Some("--produce") {

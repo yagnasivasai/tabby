@@ -32,7 +32,7 @@ use std::{path::PathBuf, time::Duration};
 use terminal_view::TerminalView;
 
 actions!(
-    tabby,
+    relay,
     [
         CopySelection,
         Paste,
@@ -173,7 +173,7 @@ struct SavedTab {
 }
 
 fn new_dock(window: &mut Window, cx: &mut App) -> Entity<DockArea> {
-    let (dock, skin) = DockSkin::dock_area("tabby-splits", Some(1), window, cx);
+    let (dock, skin) = DockSkin::dock_area("relay-splits", Some(1), window, cx);
     skin.set_split_divider_line_visible(true, cx);
     dock.update(cx, |dock, cx| dock.set_locked(true, window, cx));
     dock
@@ -790,7 +790,7 @@ impl Workspace {
                     let prompt = cx.update(|window, cx| window.prompt(
                         PromptLevel::Warning,
                         &format!("Import {shells} SSH profiles that run shell commands?"),
-                        Some("Tabby will run those ProxyCommands when you connect. Import them only from a config you trust."),
+                        Some("Relay will run those ProxyCommands when you connect. Import them only from a config you trust."),
                         &["Cancel", "Import"],
                         cx,
                     ))?;
@@ -1073,7 +1073,7 @@ impl Workspace {
                                 Button::new(("close-workspace-tab", index))
                                     .ghost()
                                     .xsmall()
-                                    .icon(Icon::default().path("tabby/close.svg"))
+                                    .icon(Icon::default().path("relay/close.svg"))
                                     .tab_stop(active)
                                     .tooltip("Close tab")
                                     .accessibility_label("Close tab")
@@ -1290,7 +1290,7 @@ impl Workspace {
                     .ghost()
                     .small()
                     .flex_none()
-                    .icon(Icon::default().path("tabby/tab-options.svg"))
+                    .icon(Icon::default().path("relay/tab-options.svg"))
                     .tooltip("Connection actions")
                     .accessibility_label(format!("Actions for {}", profile.name))
                     .dropdown_menu(move |mut menu, _, _| {
@@ -1439,7 +1439,7 @@ impl Workspace {
                     .child(
                         Button::new("dismiss-import-notice")
                             .ghost()
-                            .icon(Icon::default().path("tabby/close.svg"))
+                            .icon(Icon::default().path("relay/close.svg"))
                             .tooltip("Dismiss import message")
                             .accessibility_label("Dismiss import message")
                             .on_click(cx.listener(|workspace, _, _, cx| {
@@ -1627,7 +1627,7 @@ impl Workspace {
                 Button::new("close-profile-dialog")
                     .ghost()
                     .small()
-                    .icon(Icon::default().path("tabby/close.svg"))
+                    .icon(Icon::default().path("relay/close.svg"))
                     .tooltip_with_action(
                         "Close connections",
                         &DismissProfiles,
@@ -1991,7 +1991,7 @@ fn main() {
             }
             let options = WindowOptions {
                 titlebar: Some(TitlebarOptions {
-                    title: Some("Tabby".into()),
+                    title: Some("Relay".into()),
                     ..TitleBar::title_bar_options()
                 }),
                 window_bounds: Some(WindowBounds::Windowed(Bounds::centered(

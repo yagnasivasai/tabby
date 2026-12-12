@@ -328,7 +328,7 @@ impl LoginEditor {
     }
 
     pub fn save(&self, saved: &mut SavedLogins, cx: &App) -> Result<()> {
-        use tabby_terminal_core::ssh::SavedPassword;
+        use relay_terminal_core::ssh::SavedPassword;
         use zeroize::Zeroizing;
 
         let profile = self.profile(cx)?;

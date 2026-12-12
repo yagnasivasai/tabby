@@ -3,12 +3,12 @@ use crate::{
     profiles::{Profile, SshProfile, Transport},
 };
 use gpui_kit::Result;
+use relay_terminal_core::ssh::ProxyCommand;
 use std::{
     collections::{BTreeMap, BTreeSet},
     io,
     path::{Path, PathBuf},
 };
-use tabby_terminal_core::ssh::ProxyCommand;
 
 #[derive(Default)]
 struct Config {
@@ -804,6 +804,7 @@ Host shell
 #[cfg(all(test, windows))]
 #[test]
 fn imported_multihop_uses_both_windows_jump_servers() -> Result<()> {
+    use relay_terminal_core::{Size, ssh::SshConnection};
     use russh::{
         Channel, ChannelOpenFailure, Pty,
         keys::{Algorithm, PrivateKey, PublicKey},
@@ -813,7 +814,6 @@ fn imported_multihop_uses_both_windows_jump_servers() -> Result<()> {
         Arc,
         atomic::{AtomicUsize, Ordering},
     };
-    use tabby_terminal_core::{Size, ssh::SshConnection};
     use tokio::net::{TcpListener, TcpStream};
     struct Peer {
         identity: PublicKey,

@@ -60,7 +60,7 @@ pub struct SshProfile {
     #[serde(default)]
     pub trust_on_first_use: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ec2_instance_connect: Option<tabby_terminal_core::ssh::Ec2InstanceConnect>,
+    pub ec2_instance_connect: Option<relay_terminal_core::ssh::Ec2InstanceConnect>,
     pub host: String,
     pub user: String,
     #[serde(default = "default_port")]
@@ -68,7 +68,7 @@ pub struct SshProfile {
     #[serde(default)]
     pub jump_hosts: Vec<String>,
     pub outbound_proxy: Option<ProxyProfile>,
-    pub proxy_command: Option<tabby_terminal_core::ssh::ProxyCommand>,
+    pub proxy_command: Option<relay_terminal_core::ssh::ProxyCommand>,
     #[serde(skip)]
     route: Option<Result<Vec<(String, SshProfile)>, String>>,
     pub host_key_sha256: Option<String>,
@@ -83,7 +83,7 @@ pub struct SshProfile {
     #[serde(default)]
     pub reuse_session: bool,
     #[serde(default)]
-    pub login_script: Vec<tabby_terminal_core::ssh::LoginStep>,
+    pub login_script: Vec<relay_terminal_core::ssh::LoginStep>,
     #[serde(default)]
     keyboard_interactive: bool,
     #[serde(default)]
@@ -480,7 +480,7 @@ impl SshProfile {
     pub fn connection_options(
         &self,
         id: &str,
-    ) -> gpui_kit::Result<tabby_terminal_core::ssh::SshOptions> {
+    ) -> gpui_kit::Result<relay_terminal_core::ssh::SshOptions> {
         if !self.jump_hosts.is_empty() {
             match &self.route {
                 Some(Ok(_)) => {}
@@ -508,8 +508,8 @@ impl SshProfile {
         Ok(options)
     }
 
-    pub fn options(&self, profile: &str) -> tabby_terminal_core::ssh::SshOptions {
-        use tabby_terminal_core::ssh::{LocalForward, RemoteForward, SshOptions};
+    pub fn options(&self, profile: &str) -> relay_terminal_core::ssh::SshOptions {
+        use relay_terminal_core::ssh::{LocalForward, RemoteForward, SshOptions};
         SshOptions {
             ec2_instance_connect: self.ec2_instance_connect.clone(),
             tofu_directory: self.trust_on_first_use.then(|| {
@@ -529,10 +529,10 @@ impl SshProfile {
                 .map(|hops| hops.iter().map(|(id, ssh)| ssh.options(id)).collect())
                 .unwrap_or_default(),
             outbound_proxy: self.outbound_proxy.as_ref().map(|proxy| {
-                tabby_terminal_core::ssh::OutboundProxy {
+                relay_terminal_core::ssh::OutboundProxy {
                     kind: match proxy.kind {
-                        ProxyType::HttpConnect => tabby_terminal_core::ssh::ProxyKind::HttpConnect,
-                        ProxyType::Socks5 => tabby_terminal_core::ssh::ProxyKind::Socks5,
+                        ProxyType::HttpConnect => relay_terminal_core::ssh::ProxyKind::HttpConnect,
+                        ProxyType::Socks5 => relay_terminal_core::ssh::ProxyKind::Socks5,
                     },
                     host: proxy.host.clone(),
                     port: proxy.port,
@@ -541,7 +541,7 @@ impl SshProfile {
                         .as_ref()
                         .zip(proxy.password_env.as_ref())
                         .map(|(username, password_env)| {
-                            tabby_terminal_core::ssh::ProxyAuthentication {
+                            relay_terminal_core::ssh::ProxyAuthentication {
                                 username: username.clone(),
                                 password_env: password_env.clone(),
                             }
@@ -559,7 +559,7 @@ impl SshProfile {
             x11: self
                 .x11
                 .as_ref()
-                .map(|x11| tabby_terminal_core::ssh::X11Options {
+                .map(|x11| relay_terminal_core::ssh::X11Options {
                     port: x11.port,
                     screen: x11.screen,
                     cookie_env: x11.cookie_env.clone(),
@@ -571,11 +571,11 @@ impl SshProfile {
             password_env: self.password_env.clone(),
             saved_password: self.password_prompt.then(|| {
                 std::sync::Arc::new(self.password_store(profile))
-                    as std::sync::Arc<dyn tabby_terminal_core::ssh::SavedPassword>
+                    as std::sync::Arc<dyn relay_terminal_core::ssh::SavedPassword>
             }),
             saved_key_passphrase: self.key_passphrase_store(profile).map(|store| {
                 std::sync::Arc::new(store)
-                    as std::sync::Arc<dyn tabby_terminal_core::ssh::SavedPassword>
+                    as std::sync::Arc<dyn relay_terminal_core::ssh::SavedPassword>
             }),
             local_forwards: self
                 .local_forwards
@@ -773,7 +773,7 @@ impl Profile {
         );
     }
 
-    pub fn palette(&self) -> gpui_kit::Result<tabby_terminal_core::Palette> {
+    pub fn palette(&self) -> gpui_kit::Result<relay_terminal_core::Palette> {
         let Some(path) = &self.color_scheme else {
             return Ok(crate::appearance::palette());
         };
@@ -782,7 +782,7 @@ impl Profile {
             Some("yaml" | "yml") => serde_saphyr::from_str(&source)?,
             _ => serde_json::from_str(&source)?,
         };
-        let mut palette = tabby_terminal_core::Palette {
+        let mut palette = relay_terminal_core::Palette {
             foreground: Some(parse_color(&scheme.foreground)?),
             background: Some(parse_color(&scheme.background)?),
             cursor: scheme.cursor.as_deref().map(parse_color).transpose()?,

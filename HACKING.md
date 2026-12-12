@@ -1,4 +1,4 @@
-# Contributing to Tabby Native
+# Contributing to Relay
 
 The [native desktop guide](native-desktop/README.md) covers Windows prerequisites and development commands.
 

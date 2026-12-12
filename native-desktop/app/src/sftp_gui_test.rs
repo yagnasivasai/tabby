@@ -1,5 +1,7 @@
 use super::SftpBrowser;
 use gpui_kit::{AppContext, WindowOptions};
+use relay_terminal_core::ssh::SshConnection;
+use relay_terminal_core::ssh::SshOptions;
 use russh::{
     Channel, ChannelId,
     keys::{Algorithm, HashAlg, PrivateKey, PublicKey},
@@ -17,8 +19,6 @@ use std::{
     collections::HashMap,
     sync::{Arc, Mutex},
 };
-use tabby_terminal_core::ssh::SshConnection;
-use tabby_terminal_core::ssh::SshOptions;
 
 type Received = Arc<Mutex<HashMap<SftpHandle, Vec<u8>>>>;
 
@@ -412,9 +412,9 @@ fn run_fixture(download: bool, embedded: bool) -> anyhow::Result<()> {
                     titlebar: Some(gpui_kit::TitlebarOptions {
                         title: Some(
                             if download {
-                                "Tabby SFTP Explorer Download Test"
+                                "Relay SFTP Explorer Download Test"
                             } else {
-                                "Tabby SFTP Explorer Drop Test"
+                                "Relay SFTP Explorer Drop Test"
                             }
                             .into(),
                         ),

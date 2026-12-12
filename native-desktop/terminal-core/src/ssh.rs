@@ -53,7 +53,7 @@ fn runtime() -> Result<&'static Runtime> {
         .get_or_init(|| {
             tokio::runtime::Builder::new_multi_thread()
                 .worker_threads(2)
-                .thread_name("tabby-ssh")
+                .thread_name("relay-ssh")
                 .enable_all()
                 .build()
         })

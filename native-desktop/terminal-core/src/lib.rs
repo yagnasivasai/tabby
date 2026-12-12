@@ -211,7 +211,7 @@ impl Session {
         )?;
         let master = Arc::clone(&terminal.master);
         thread::Builder::new()
-            .name("tabby-pty-wait".into())
+            .name("relay-pty-wait".into())
             .spawn(move || {
                 let _ = child.wait();
                 let closed = master.lock().unwrap().take();
@@ -300,7 +300,7 @@ impl Session {
         };
         let writer_closing = Arc::clone(&terminal.closing);
         thread::Builder::new()
-            .name("tabby-pty-write".into())
+            .name("relay-pty-write".into())
             .spawn(move || {
                 while let Ok(text) = receiver.recv() {
                     if writer_closing.load(Ordering::Relaxed)
@@ -314,7 +314,7 @@ impl Session {
         let reader_state = Arc::clone(&terminal.state);
         let closing = Arc::clone(&terminal.closing);
         thread::Builder::new()
-            .name("tabby-pty-read".into())
+            .name("relay-pty-read".into())
             .spawn(move || {
                 let mut parser = Processor::<StdSyncHandler>::new();
                 let mut directory_parser =

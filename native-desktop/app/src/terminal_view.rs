@@ -11,9 +11,9 @@ use gpui_kit::component::{
 };
 use gpui_kit::prelude::*;
 use gpui_kit::*;
+use relay_terminal_core::ssh::{AuthChallenge, SshConnection};
+use relay_terminal_core::{CellFlags, Session, TermMode};
 use std::{cell::RefCell, rc::Rc, sync::Arc, time::Duration};
-use tabby_terminal_core::ssh::{AuthChallenge, SshConnection};
-use tabby_terminal_core::{CellFlags, Session, TermMode};
 
 #[derive(Clone)]
 struct SftpResize {
@@ -38,7 +38,7 @@ pub struct TerminalView {
     smoke: bool,
     focus: FocusHandle,
     frame: Rc<RefCell<Frame>>,
-    initial_size: async_channel::Sender<tabby_terminal_core::Size>,
+    initial_size: async_channel::Sender<relay_terminal_core::Size>,
     session: Option<Arc<Session>>,
     ssh: Option<SshConnection>,
     sftp: Option<Entity<SftpBrowser>>,
@@ -103,7 +103,7 @@ impl TerminalView {
     fn start_session(
         profile: Profile,
         smoke: bool,
-        geometry: async_channel::Receiver<tabby_terminal_core::Size>,
+        geometry: async_channel::Receiver<relay_terminal_core::Size>,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> (Task<()>, Task<()>) {
@@ -145,7 +145,7 @@ impl TerminalView {
         let sizing = executor.clone();
         let launch = executor.spawn(async move {
             let palette = profile.palette()?;
-            let size = tabby_terminal_core::Size::checked(100, 32)?;
+            let size = relay_terminal_core::Size::checked(100, 32)?;
             if let Transport::Ssh(ssh) = &profile.transport {
                 let connection = SshConnection::connect_with_prompts(
                     ssh.connection_options(&profile.id)?,
@@ -186,7 +186,7 @@ impl TerminalView {
             env.extend([
                 ("TERM".to_string(), "xterm-256color".to_string()),
                 ("COLORTERM".to_string(), "truecolor".to_string()),
-                ("TERM_PROGRAM".to_string(), "Tabby".to_string()),
+                ("TERM_PROGRAM".to_string(), "Relay".to_string()),
             ]);
             for (key, value) in profile.env {
                 if cfg!(windows) {
@@ -608,7 +608,7 @@ impl TerminalView {
                     .ghost()
                     .xsmall()
                     .flex_none()
-                    .icon(Icon::default().path("tabby/close.svg"))
+                    .icon(Icon::default().path("relay/close.svg"))
                     .tooltip("Close pane")
                     .accessibility_label("Close pane")
                     .on_click(move |_, window, cx| {

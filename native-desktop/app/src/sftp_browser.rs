@@ -6,11 +6,11 @@ use gpui_kit::component::{
     menu::{ContextMenuExt, PopupMenuItem},
 };
 use gpui_kit::{prelude::*, *};
+use relay_terminal_core::ssh::{SftpDirectory, SshConnection, TransferProgress};
 use std::{
     path::PathBuf,
     time::{Duration, Instant},
 };
-use tabby_terminal_core::ssh::{SftpDirectory, SshConnection, TransferProgress};
 
 fn icon_button(id: impl Into<ElementId>, asset: &'static str, label: &'static str) -> Button {
     Button::new(id)
@@ -314,7 +314,7 @@ impl SftpBrowser {
             return;
         }
         let preparation = (|| -> gpui_kit::Result<_> {
-            let name = tabby_terminal_core::ssh::sftp_local_name(&entry.name)?;
+            let name = relay_terminal_core::ssh::sftp_local_name(&entry.name)?;
             if self.prepared_downloads.is_none() {
                 self.prepared_downloads = Some(PreparedDownloads {
                     directory: std::sync::Arc::new(tempfile::tempdir()?),
@@ -694,7 +694,7 @@ impl SftpBrowser {
     fn entry_row(
         &self,
         index: usize,
-        entry: &tabby_terminal_core::ssh::SftpEntry,
+        entry: &relay_terminal_core::ssh::SftpEntry,
         directory: &str,
         cx: &mut Context<Self>,
     ) -> AnyElement {

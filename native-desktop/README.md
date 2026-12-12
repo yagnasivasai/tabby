@@ -1,19 +1,19 @@
-# Tabby native desktop
+# Relay
 
 The Windows prototype uses GPUI Kit 0.13.0, GPUI Component 0.13.0, and the Kit's single GPUI engine, `gpui-pre` 0.3.16. The Kit selects the Direct3D 11 Windows backend. Its `application()` function constructs the native platform application and `open_window()` wraps the workspace in the Kit's `Root`.
 
-`tabby-terminal-core` owns ConPTY, the VT parser and 25,000-line scrollback. `tabby-desktop` embeds it through a path dependency. The Windows application builds directly from the Cargo workspace.
+`relay-terminal-core` owns ConPTY, the VT parser and 25,000-line scrollback. `relay` embeds it through a path dependency. The Windows application builds directly from the Cargo workspace.
 
 ## Run on Windows
 
 Use the x64 Windows MSVC Rust toolchain, Visual Studio C++ build tools, and a Windows SDK.
 
 ```powershell
-cargo build --release --locked --manifest-path native-desktop/Cargo.toml -p tabby-desktop
-& native-desktop/target/release/tabby-desktop.exe
-& native-desktop/target/release/tabby-desktop.exe --split
+cargo build --release --locked --manifest-path native-desktop/Cargo.toml -p relay
+& native-desktop/target/release/relay.exe
+& native-desktop/target/release/relay.exe --split
 # Validate the ConPTY-to-GPUI paint path and then exit.
-& native-desktop/target/release/tabby-desktop.exe --smoke
+& native-desktop/target/release/relay.exe --smoke
 ```
 
 The app uses Tabby's dark styling and default terminal colors. The shared top strip includes numbered tabs, controls, and the thin window caption. Splits are arranged inside the current tab. The terminal uses the bundled Source Code Pro font. Session tabs use embedded icons, and the Windows executable contains the original Tabby application icon. Set a profile's `color_scheme` to override its terminal palette.
@@ -25,7 +25,7 @@ The app opens Command Prompt. Drag over visible cells to select, then use **Ctrl
 Use the shared tab strip to add, close, or reorder tabs. The split controls divide the focused pane inside the current tab. **Ctrl+Shift+T**, **Ctrl+Shift+D**, and **Ctrl+Alt+Shift+D** perform the same operations. Use the terminal icon beside **+** to launch Command Prompt, Windows PowerShell, installed PowerShell 7 or Git Bash, and saved hosts. The **Split right** and **Split down** submenus let you choose a different shell for the new pane. Click **×** in the pane’s bottom status bar or press **Ctrl+Alt+Shift+W** to close that pane. Closing the last pane closes its tab. Drag open space in the tab strip to move the window. **Ctrl+Shift+P** opens **Connections**, and **Esc** closes it. The status bar shows the current profile, grid dimensions, and UTF-8 encoding. In a connected SSH pane, the floating folder icon at the top right toggles SFTP. The toolbar chevron lists all open tabs.
 
 ```powershell
-cargo run --locked --manifest-path native-desktop/Cargo.toml -p tabby-desktop -- --profiles profiles.toml --workspace layout.json
+cargo run --locked --manifest-path native-desktop/Cargo.toml -p relay -- --profiles profiles.toml --workspace layout.json
 ```
 
 **Ctrl+Shift+S** saves the dock layout to the path passed to `--workspace`. Launch with the same file to restore the split geometry, tab order, and selected tabs. Restoring starts new sessions using the saved profile IDs. The layout file stores profile IDs and geometry. It does not store process state, credentials, or scrollback.
@@ -83,29 +83,29 @@ baud_rate = 115200
 
 Local profiles can set `cwd` and `env`. All profiles can set `scrollback` (up to 25,000) and `color_scheme`, a path relative to the profiles file. The color importer accepts a Tabby JSON or YAML scheme with `foreground`, `background`, 16 `colors`, and an optional `cursor`, using `#RRGGBB` values.
 
-Open **Connections > Add connection > SSH login** to save a host, port, username, and verification settings. **Edit login** updates saved connection settings. **Remove login** removes the managed profile and its saved credential after confirmation. Managed logins are stored in `%LOCALAPPDATA%/Tabby Native/ssh-logins.toml`. Profiles loaded with `--profiles` remain separate.
+Open **Connections > Add connection > SSH login** to save a host, port, username, and verification settings. **Edit login** updates saved connection settings. **Remove login** removes the managed profile and its saved credential after confirmation. Managed logins are stored in `%LOCALAPPDATA%/Tabby Native/ssh-logins.toml`. Relay retains the previous storage folder and credential identifiers so existing logins, credentials, and trusted host keys remain available. Profiles loaded with `--profiles` remain separate.
 
 For password logins, leave the private key and agent options empty. The app asks after it verifies the server. Select **Save in Windows Credential Manager** to reuse a password or encrypted-key passphrase after successful authentication. Use **Forget saved password** or **Forget key passphrase** in Profiles to clear it. For password followed by keyboard-interactive, enable both **Keyboard-interactive** and **Send a password first**. The save option applies to passwords and private-key passphrases.
 
 **Import Tabby SSH logins** reads connection settings from original Tabby's `config.yaml`. It carries over compatible authentication settings, SHA256 host fingerprints, and loopback forwards. Import skips configurations that need unsupported routing or cannot establish host trust. Existing managed logins are preserved. Enter any passwords you wish to save when first connecting.
 
-**Connections > Add connection > EC2 SSH login** creates a native key-pair profile. Ubuntu is the default. **Ubuntu**, **Amazon Linux**, and **Debian** select `ubuntu`, `ec2-user`, and `admin` respectively. Enter a reachable DNS name or IP and select the private key. The optional passphrase is stored in Windows Credential Manager. **Advanced** lets you select an existing SSH jump profile or use an OpenSSH known_hosts file. The default, **Trust on First Use**, records the first host key for each host and port in Tabby's per-user trust store and rejects changes.
+**Connections > Add connection > EC2 SSH login** creates a native key-pair profile. Ubuntu is the default. **Ubuntu**, **Amazon Linux**, and **Debian** select `ubuntu`, `ec2-user`, and `admin` respectively. Enter a reachable DNS name or IP and select the private key. The optional passphrase is stored in Windows Credential Manager. **Advanced** lets you select an existing SSH jump profile or use an OpenSSH known_hosts file. The default, **Trust on First Use**, records the first host key for each host and port in the per-user trust store and rejects changes.
 
 Existing profiles configured with `ec2_instance_connect` continue to use native IAM authentication. The key-pair form creates ordinary SSH profiles.
 
 For a live check on an authorized instance, set `TABBY_EC2_INSTANCE_ID`, `TABBY_EC2_REGION`, `TABBY_EC2_HOST`, `TABBY_EC2_USER`, and either `TABBY_EC2_HOST_FINGERPRINT` or `TABBY_EC2_KNOWN_HOSTS`. Optionally set `TABBY_EC2_AWS_PROFILE` and `TABBY_EC2_AVAILABILITY_ZONE`. Run:
 
 ```powershell
-cargo test --manifest-path native-desktop/Cargo.toml -p tabby-terminal-core --features ssh live_ec2_instance_connect -- --ignored
+cargo test --manifest-path native-desktop/Cargo.toml -p relay-terminal-core --features ssh live_ec2_instance_connect -- --ignored
 ```
 
 **Profiles â†’ Import OpenSSH config** imports concrete `Host` aliases, including wildcard defaults, top-level `Include`, `HostName`, `User`, `Port`, one `IdentityFile`, and a single `UserKnownHostsFile`. `ProxyJump` accepts comma-separated aliases and `user@host:port` entries, including bracketed IPv6. Nested jump chains are resolved in order. Each hop still verifies its own host key. Existing managed profiles are preserved.
 
-OpenSSH import evaluates `Match all`, `host`, `originalhost`, `user`, `localuser`, and `final`, with negation and comma-separated patterns. Criteria such as `exec` and `localnetwork` and conditional `Include` require manual translation. Imported `ProxyCommand` supports quoted arguments and `%h`, `%p`, `%r`, `%n`, and `%%`. Tabby preserves shell expressions and asks before saving them. On connection it runs them with `cmd.exe` on Windows or `/bin/sh` on Unix. Shell syntax must suit the platform.
+OpenSSH import evaluates `Match all`, `host`, `originalhost`, `user`, `localuser`, and `final`, with negation and comma-separated patterns. Criteria such as `exec` and `localnetwork` and conditional `Include` require manual translation. Imported `ProxyCommand` supports quoted arguments and `%h`, `%p`, `%r`, `%n`, and `%%`. Relay preserves shell expressions and asks before saving them. On connection it runs them with `cmd.exe` on Windows or `/bin/sh` on Unix. Shell syntax must suit the platform.
 
 SSH runs in process using `russh`. Configure a verified `host_key_sha256` fingerprint or point `known_hosts` at an existing OpenSSH file. Paths are relative to the profiles file unless absolute. Imported files are read at connection time. Matching supports hashed hosts, pattern lists, and `[hostname]:port` entries. Unknown, changed, and revoked keys are rejected before authentication. OpenSSH `@cert-authority` entries enable host certificate negotiation. The certificate must be signed by the configured CA, be currently valid, name the destination in its principals, and contain no unsupported critical options.
 
-Choose `identity_file`, `password_prompt = true`, `password_env`, `agent = true`, or `keyboard_interactive = true`. For encrypted identity files, set `passphrase_env` to the name of an environment variable. On Windows, agent authentication uses the OpenSSH agent pipe by default and accepts a named pipe in `SSH_AUTH_SOCK`. Load your key with `ssh-add` before opening the tab, or set `agent = true` and `pageant = true` to use Pageant. Keyboard-interactive can follow another method, such as an agent key followed by a one-time code. Tabby displays the server's challenges in the tab and masks fields marked as secret.
+Choose `identity_file`, `password_prompt = true`, `password_env`, `agent = true`, or `keyboard_interactive = true`. For encrypted identity files, set `passphrase_env` to the name of an environment variable. On Windows, agent authentication uses the OpenSSH agent pipe by default and accepts a named pipe in `SSH_AUTH_SOCK`. Load your key with `ssh-add` before opening the tab, or set `agent = true` and `pageant = true` to use Pageant. Keyboard-interactive can follow another method, such as an agent key followed by a one-time code. Relay displays the server's challenges in the tab and masks fields marked as secret.
 
 ```toml
 [[profiles]]
@@ -140,7 +140,7 @@ Use `kind = "socks5"` for SOCKS5. Both proxies resolve destination names. To ena
 outbound_proxy = { kind = "socks5", host = "proxy.example", port = 1080, username = "dev", password_env = "TABBY_PROXY_PASSWORD" }
 ```
 
-For a local ProxyCommand helper, use `proxy_command` instead of `outbound_proxy`. Configure an absolute path to a trusted executable and its arguments in the profile file. On Windows, use an `.exe`. Tabby invokes the executable directly and uses its stdin and stdout for the SSH tunnel. Each argument expands `%h` to the host, `%p` to the port, `%r` to the username, and `%%` to a literal percent sign. With jump hosts configured, those placeholders describe the first jump.
+For a local ProxyCommand helper, use `proxy_command` instead of `outbound_proxy`. Configure an absolute path to a trusted executable and its arguments in the profile file. On Windows, use an `.exe`. Relay invokes the executable directly and uses its stdin and stdout for the SSH tunnel. Each argument expands `%h` to the host, `%p` to the port, `%r` to the username, and `%%` to a literal percent sign. With jump hosts configured, those placeholders describe the first jump.
 
 ```toml
 proxy_command = { program = 'C:\Tools\nc.exe', args = ["%h", "%p"] }
@@ -150,7 +150,7 @@ proxy_command = { program = 'C:\Tools\nc.exe', args = ["%h", "%p"] }
 
 Set `agent_forward = true` only for servers you trust to request signatures from your local agent. The forwarding channel permits identity listing, signing, and the OpenSSH session-binding extension. Pageant can be selected with `pageant = true` when agent authentication is configured.
 
-For X11, run a local X server that accepts TCP on loopback and configure its MIT cookie with an environment variable. Native Tabby gives the remote side a fresh cookie and substitutes the local cookie after validating the forwarded X11 setup.
+For X11, run a local X server that accepts TCP on loopback and configure its MIT cookie with an environment variable. Relay gives the remote side a fresh cookie and substitutes the local cookie after validating the forwarded X11 setup.
 
 ```toml
 x11 = { port = 6000, screen = 0, cookie_env = "TABBY_X11_COOKIE" }
@@ -168,15 +168,15 @@ When the remote shell emits OSC 7 directory reports, SFTP follows its working di
 
 Right-click an entry for download, rename, delete, and **Copy remote path**. Trusted Rust extensions compiled into the desktop app can register an entry-specific provider during app initialization with `sftp_menu::register_sftp_menu_hook`. The provider receives the directory, path, name, and entry type and returns `SftpMenuAction` items. Existing JavaScript plugins need a Rust port.
 
-On Windows, drag the name of a remote file or folder toward File Explorer. Tabby downloads it to a temporary location first. Keep holding the mouse button until Windows starts the drag. If you release during the transfer, drag the same row again once Tabby says the download is ready. To batch items, right-click each one and choose **Prepare for Explorer drag**, then drag the **Drag prepared items to Explorer** handle. **Copy** also lets you paste the prepared items into Explorer. **Clear** removes the staged copies.
+On Windows, drag the name of a remote file or folder toward File Explorer. Relay downloads it to a temporary location first. Keep holding the mouse button until Windows starts the drag. If you release during the transfer, drag the same row again once Relay says the download is ready. To batch items, right-click each one and choose **Prepare for Explorer drag**, then drag the **Drag prepared items to Explorer** handle. **Copy** also lets you paste the prepared items into Explorer. **Clear** removes the staged copies.
 
 The opt-in Windows GUI smoke test opens the native SFTP panel, submits a Windows Shell data object through the appâ€™s OLE drop target, and checks the uploaded bytes on a loopback SFTP server.
 
 ```powershell
-cargo test --manifest-path native-desktop/Cargo.toml -p tabby-desktop windows_sftp_drop_reaches_loopback_server -- --ignored
+cargo test --manifest-path native-desktop/Cargo.toml -p relay windows_sftp_drop_reaches_loopback_server -- --ignored
 ```
 
-To run the same test with a real Explorer drag, set `$env:TABBY_SFTP_EXPLORER_DROP = '1'` before running the command. Open the printed fixture path in File Explorer and drag `drop.txt` and `drop folder` into **Tabby SFTP Explorer Drop Test**. The test reports each remote path separately and checks the top-level and nested files byte-for-byte against the local fixture server.
+To run the same test with a real Explorer drag, set `$env:TABBY_SFTP_EXPLORER_DROP = '1'` before running the command. Open the printed fixture path in File Explorer and drag `drop.txt` and `drop folder` into **Relay SFTP Explorer Drop Test**. The test reports each remote path separately and checks the top-level and nested files byte-for-byte against the local fixture server.
 
 Folder deletion plans the tree before removing entries, skips symbolic-link traversal, and removes directories after their contents. It is limited to 4,096 entries and 64 levels per operation. If the server disconnects or rejects part of the deletion, entries already removed stay deleted.
 
@@ -202,8 +202,8 @@ The Rust Telnet client handles terminal-type and window-size negotiation. The se
 The blocking PTY reader and writer have separate threads. The reader parses into the Rust grid and posts to a capacity-one async channel. The GPUI entity wakes through `cx.spawn` and coalesces subsequent wakeups over roughly one 120 Hz frame interval. Prepaint uses a nonblocking grid lock and can reuse the last snapshot. Shaping and paint happen after that lock is released. Resize and history search execute on the background executor. This is a bounded-wakeup design; a Windows presentation trace is needed to determine frame pacing.
 
 ```powershell
-cargo tree --locked --manifest-path native-desktop/Cargo.toml --target x86_64-pc-windows-msvc -p tabby-desktop -i gpui-pre
-cargo run --release --locked --manifest-path native-desktop/Cargo.toml -p tabby-terminal-core --example burst
+cargo tree --locked --manifest-path native-desktop/Cargo.toml --target x86_64-pc-windows-msvc -p relay -i gpui-pre
+cargo run --release --locked --manifest-path native-desktop/Cargo.toml -p relay-terminal-core --example burst
 ```
 
 The pure Rust burst fixture emits 250,000 colored log lines under ConPTY and stops when the VT snapshot includes the final marker. It checks that the scrollback ring holds 25,000 rows. It measures core drain time, bytes, reads, and parser time. For comparisons between native builds, keep the workload, terminal geometry, machine, refresh rate, and build profile fixed.

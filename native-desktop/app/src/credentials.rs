@@ -1,6 +1,6 @@
 use gpui_kit::Result;
+use relay_terminal_core::ssh::SavedPassword;
 use std::{io, ptr, slice};
-use tabby_terminal_core::ssh::SavedPassword;
 use windows_sys::Win32::{
     Foundation::ERROR_NOT_FOUND,
     Security::Credentials::{

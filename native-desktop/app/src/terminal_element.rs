@@ -1,6 +1,6 @@
 use gpui_kit::*;
+use relay_terminal_core::{CellFlags, CursorShape, DisplayCell, Session, Viewport};
 use std::{cell::RefCell, rc::Rc, sync::Arc};
-use tabby_terminal_core::{CellFlags, CursorShape, DisplayCell, Session, Viewport};
 
 pub const CELL_WIDTH: Pixels = px(8.4);
 pub const ROW_HEIGHT: Pixels = px(19.);
@@ -13,15 +13,15 @@ fn grid_bounds(bounds: Bounds<Pixels>) -> Bounds<Pixels> {
         .min(bounds.size.height / 2.);
     bounds.inset(inset)
 }
-pub(crate) fn grid_size(bounds: Bounds<Pixels>) -> tabby_terminal_core::Size {
+pub(crate) fn grid_size(bounds: Bounds<Pixels>) -> relay_terminal_core::Size {
     let bounds = grid_bounds(bounds);
-    tabby_terminal_core::Size {
+    relay_terminal_core::Size {
         columns: ((bounds.size.width / CELL_WIDTH) as u16).clamp(2, 500),
         rows: ((bounds.size.height / ROW_HEIGHT) as u16).clamp(1, 300),
     }
 }
 
-pub const SMOKE_MARKER: &str = "__TABBY_GPUI_SMOKE__";
+pub const SMOKE_MARKER: &str = "__RELAY_GPUI_SMOKE__";
 
 #[derive(Default)]
 pub struct Frame {

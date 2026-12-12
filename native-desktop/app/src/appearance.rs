@@ -1,8 +1,8 @@
 use crate::profiles::Transport;
 use gpui_kit::component::{Icon, Theme, ThemeMode, set_icon_resolver};
 use gpui_kit::{App, AssetSource, Result, SharedString, px, rgb};
+use relay_terminal_core::Palette;
 use std::borrow::Cow;
-use tabby_terminal_core::Palette;
 
 // Tabby Default, from tabby-terminal/src/colorSchemes.ts.
 const BUNDLED_TERMINAL_FONT: &str = "SauceCodePro NF";
@@ -30,14 +30,14 @@ const BORDER: u32 = 0x323232;
 const MUTED: u32 = 0xa4a4a4;
 const BLUE: u32 = 0x5da9f6;
 
-pub const LOGO: &str = "tabby/logo.png";
-pub const NEW_TAB: &str = "tabby/plus.svg";
-pub const PROFILES: &str = "tabby/profiles.svg";
+pub const LOGO: &str = "relay/logo.png";
+pub const NEW_TAB: &str = "relay/plus.svg";
+pub const PROFILES: &str = "relay/profiles.svg";
 
 const ASSETS: &[(&str, &[u8])] = &[
     (LOGO, include_bytes!("../assets/logo.png")),
-    ("tabby/git-bash.svg", include_bytes!("../assets/git-bash.svg")),
-    ("tabby/lock.svg", br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></svg>"#),
+    ("relay/git-bash.svg", include_bytes!("../assets/git-bash.svg")),
+    ("relay/lock.svg", br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></svg>"#),
     (
         NEW_TAB,
         include_bytes!("../assets/plus.svg"),
@@ -47,27 +47,27 @@ const ASSETS: &[(&str, &[u8])] = &[
         include_bytes!("../assets/profiles.svg"),
     ),
     (
-        "tabby/close.svg",
+        "relay/close.svg",
         include_bytes!("../assets/times.svg"),
     ),
     (
-        "tabby/tab-options.svg",
+        "relay/tab-options.svg",
         include_bytes!("../assets/tab-options.svg"),
     ),
     (
-        "tabby/cmd.svg",
+        "relay/cmd.svg",
         include_bytes!("../assets/cmd.svg"),
     ),
     (
-        "tabby/powershell.svg",
+        "relay/powershell.svg",
         include_bytes!("../assets/powershell.svg"),
     ),
     (
-        "tabby/powershell-core.svg",
+        "relay/powershell-core.svg",
         include_bytes!("../assets/powershell-core.svg"),
     ),
     (
-        "tabby/serial.svg",
+        "relay/serial.svg",
         include_bytes!("../assets/serial.svg"),
     ),
 ];
@@ -111,7 +111,7 @@ pub fn install(cx: &mut App) {
             "../assets/SourceCodePro.ttf"
         ))])
     {
-        eprintln!("Could not load Tabby's terminal font: {error}");
+        eprintln!("Could not load Relay's terminal font: {error}");
     }
     Theme::change(ThemeMode::Dark, None, cx);
     Theme::update(cx, |theme| {
@@ -147,8 +147,8 @@ pub fn install(cx: &mut App) {
         theme.radius = px(4.);
     });
     set_icon_resolver(cx, |path, _| match path {
-        "icons/close.svg" | "icons/x.svg" => Some("tabby/close.svg".into()),
-        "icons/ellipsis.svg" => Some("tabby/tab-options.svg".into()),
+        "icons/close.svg" | "icons/x.svg" => Some("relay/close.svg".into()),
+        "icons/ellipsis.svg" => Some("relay/tab-options.svg".into()),
         _ => None,
     });
 }
@@ -175,15 +175,15 @@ pub fn profile_icon(transport: &Transport) -> Icon {
                 .unwrap_or(command)
                 .to_ascii_lowercase();
             match program.trim_end_matches(".exe") {
-                "cmd" => Icon::default().path("tabby/cmd.svg"),
-                "powershell" => Icon::default().path("tabby/powershell.svg"),
-                "pwsh" => Icon::default().path("tabby/powershell-core.svg"),
-                "bash" => Icon::default().path("tabby/git-bash.svg"),
+                "cmd" => Icon::default().path("relay/cmd.svg"),
+                "powershell" => Icon::default().path("relay/powershell.svg"),
+                "pwsh" => Icon::default().path("relay/powershell-core.svg"),
+                "bash" => Icon::default().path("relay/git-bash.svg"),
                 _ => Icon::default().path("icons/terminal.svg"),
             }
         }
-        Transport::Serial { .. } => Icon::default().path("tabby/serial.svg"),
-        Transport::Ssh(_) => Icon::default().path("tabby/lock.svg"),
+        Transport::Serial { .. } => Icon::default().path("relay/serial.svg"),
+        Transport::Ssh(_) => Icon::default().path("relay/lock.svg"),
         Transport::Telnet { .. } => Icon::default().path("icons/network.svg"),
     }
 }
