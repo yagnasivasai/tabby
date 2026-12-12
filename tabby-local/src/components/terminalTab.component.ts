@@ -1,9 +1,11 @@
 import { marker as _ } from '@biesbjerg/ngx-translate-extract-marker'
 import { Component, Input, Injector, Inject, Optional } from '@angular/core'
 import { BaseTabProcess, WIN_BUILD_CONPTY_SUPPORTED, isWindowsBuild, GetRecoveryTokenOptions } from 'tabby-core'
-import { BaseTerminalTabComponent } from 'tabby-terminal'
+import { BaseTerminalTabComponent, Frontend } from 'tabby-terminal'
 import { LocalProfile, SessionOptions, UACService } from '../api'
 import { Session } from '../session'
+import { loadNativeAddon, NativeFrontend } from '../nativeFrontend'
+import { NativeSession } from '../nativeSession'
 
 /** @hidden */
 @Component({
@@ -54,9 +56,21 @@ export class TerminalTabComponent extends BaseTerminalTabComponent<LocalProfile>
         super.onFrontendReady()
     }
 
-    initializeSession (columns: number, rows: number): void {
+    protected createFrontend (): Frontend {
+        const options = this.profile.options
+        if (!options.runAsAdministrator && !options.restoreFromPTYID && !options.pauseAfterExit && !this.savedState) {
+            const addon = loadNativeAddon()
+            if (addon) {
+                return new NativeFrontend(this.injector, addon, () => { void this.paste() })
+            }
+        }
+        return super.createFrontend()
+    }
 
-        const session = new Session(this.injector)
+    initializeSession (columns: number, rows: number): void {
+        const session = this.frontend instanceof NativeFrontend
+            ? new NativeSession(this.injector, this.frontend, this.config.store.terminal.scrollbackLines)
+            : new Session(this.injector)
 
         if (this.profile.options.runAsAdministrator && this.uac?.isAvailable) {
             this.profile = {

@@ -1,0 +1,16 @@
+[package]
+name = "tabby-terminal-native"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "3", default-features = false, features = ["napi6"] }
+napi-derive = "3"
+tabby-terminal-core = { path = "../../native-desktop/terminal-core" }
+
+[build-dependencies]
+napi-build = "2"

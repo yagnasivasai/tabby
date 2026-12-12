@@ -313,11 +313,7 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
             this.configure()
         })
 
-        const cls: new (..._) => Frontend = shouldUseWebGL(
-            this.config.store.terminal.frontend,
-            this.config.store.hacks.disableGPU,
-        ) ? XTermWebGLFrontend : XTermFrontend
-        this.frontend = new cls(this.injector)
+        this.frontend = this.createFrontend()
 
         this.frontendReady$.pipe(first()).subscribe(() => {
             this.onFrontendReady()
@@ -407,6 +403,14 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
                     this.frontend.reactivate()
                 }
             })
+    }
+
+    protected createFrontend (): Frontend {
+        const cls = shouldUseWebGL(
+            this.config.store.terminal.frontend,
+            this.config.store.hacks.disableGPU,
+        ) ? XTermWebGLFrontend : XTermFrontend
+        return new cls(this.injector)
     }
 
     protected onFrontendReady (): void {

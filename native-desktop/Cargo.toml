@@ -1,0 +1,16 @@
+[workspace]
+members = ["app", "terminal-core"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+alacritty_terminal = "0.26"
+async-channel = "2"
+gpui-kit = { version = "=0.13.0", default-features = false, features = ["gpui-pre", "component", "assets"] }
+portable-pty = "0.9"
+
+[profile.release]
+lto = "thin"

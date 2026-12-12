@@ -56,6 +56,65 @@ export class Session extends BaseSession {
         this.bootstrapData = injector.get(BOOTSTRAP_DATA)
     }
 
+    protected getLaunchOptions (options: SessionOptions) {
+        const baseEnv = getEnvironment(
+            this.hostApp.platform === Platform.Windows && this.config.store.terminal.windowsRefreshEnvironment,
+        )
+
+        let env = mergeEnv(
+            baseEnv,
+            {
+                COLORTERM: 'truecolor',
+                TERM: 'xterm-256color',
+                TERM_PROGRAM: 'Tabby',
+            },
+            substituteEnv(options.env),
+            this.config.store.terminal.environment || {},
+        )
+
+        if (this.hostApp.platform === Platform.Windows && this.config.store.terminal.setComSpec) {
+            env = mergeEnv(env, { COMSPEC: this.bootstrapData.executable })
+        }
+
+        delete env['']
+
+        if (this.hostApp.platform === Platform.macOS && !process.env.LC_ALL) {
+            const locale = process.env.LC_CTYPE ?? 'en_US.UTF-8'
+            Object.assign(env, {
+                LANG: locale,
+                LC_ALL: locale,
+                LC_MESSAGES: locale,
+                LC_NUMERIC: locale,
+                LC_COLLATE: locale,
+                LC_MONETARY: locale,
+            })
+        }
+
+        // resolveGuestCWD maps a POSIX cwd reported by a guest shell (WSL) onto its
+        // Windows-visible path before we validate it.
+        const explicitCWD = usableCWD(resolveGuestCWD(options.cwd, options.fsBase))
+
+        // A shell that knows how to start in its own home directory (WSL's `--cd ~`) only gets
+        // to do so when we have no working directory for it - those args outrank the cwd below.
+        const args = explicitCWD ? options.args : [...options.args, ...options.homeDirArgs]
+
+        const cwd = explicitCWD ?? usableCWD(process.env.HOME)
+
+        const ptyOptions = {
+            name: 'xterm-256color',
+            cols: options.width ?? 80,
+            rows: options.height ?? 30,
+            encoding: null,
+            cwd,
+            env: env,
+            // node-pty's bundled ConPTY passes VT mouse tracking through to fullscreen TUIs,
+            // which the one built into Windows swallows. It needs Windows 10 2004+.
+            useConptyDll: this.config.store.terminal.useConPTY && isWindowsBuild(WIN_BUILD_BUNDLED_CONPTY_SUPPORTED),
+        }
+
+        return { args, ptyOptions }
+    }
+
     async start (options: SessionOptions): Promise<void> {
         let pty: PTYProxy|null = null
 
@@ -65,60 +124,7 @@ export class Session extends BaseSession {
         }
 
         if (!pty) {
-            const baseEnv = getEnvironment(
-                this.hostApp.platform === Platform.Windows && this.config.store.terminal.windowsRefreshEnvironment,
-            )
-
-            let env = mergeEnv(
-                baseEnv,
-                {
-                    COLORTERM: 'truecolor',
-                    TERM: 'xterm-256color',
-                    TERM_PROGRAM: 'Tabby',
-                },
-                substituteEnv(options.env),
-                this.config.store.terminal.environment || {},
-            )
-
-            if (this.hostApp.platform === Platform.Windows && this.config.store.terminal.setComSpec) {
-                env = mergeEnv(env, { COMSPEC: this.bootstrapData.executable })
-            }
-
-            delete env['']
-
-            if (this.hostApp.platform === Platform.macOS && !process.env.LC_ALL) {
-                const locale = process.env.LC_CTYPE ?? 'en_US.UTF-8'
-                Object.assign(env, {
-                    LANG: locale,
-                    LC_ALL: locale,
-                    LC_MESSAGES: locale,
-                    LC_NUMERIC: locale,
-                    LC_COLLATE: locale,
-                    LC_MONETARY: locale,
-                })
-            }
-
-            // resolveGuestCWD maps a POSIX cwd reported by a guest shell (WSL) onto its
-            // Windows-visible path before we validate it.
-            const explicitCWD = usableCWD(resolveGuestCWD(options.cwd, options.fsBase))
-
-            // A shell that knows how to start in its own home directory (WSL's `--cd ~`) only gets
-            // to do so when we have no working directory for it - those args outrank the cwd below.
-            const args = explicitCWD ? options.args : [...options.args, ...options.homeDirArgs]
-
-            const cwd = explicitCWD ?? usableCWD(process.env.HOME)
-
-            const ptyOptions = {
-                name: 'xterm-256color',
-                cols: options.width ?? 80,
-                rows: options.height ?? 30,
-                encoding: null,
-                cwd,
-                env: env,
-                // node-pty's bundled ConPTY passes VT mouse tracking through to fullscreen TUIs,
-                // which the one built into Windows swallows. It needs Windows 10 2004+.
-                useConptyDll: this.config.store.terminal.useConPTY && isWindowsBuild(WIN_BUILD_BUNDLED_CONPTY_SUPPORTED),
-            }
+            const { args, ptyOptions } = this.getLaunchOptions(options)
 
             try {
                 try {
@@ -137,7 +143,7 @@ export class Session extends BaseSession {
                 return
             }
 
-            this.guessedCWD = cwd ?? null
+            this.guessedCWD = ptyOptions.cwd ?? null
         }
 
         this.pty = pty
