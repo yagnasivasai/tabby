@@ -778,22 +778,29 @@ impl Render for TerminalView {
                     .key_context("TerminalSearch")
                     .absolute()
                     .top(px(8.))
+                    .left(px(8.))
                     .right(if self.ssh.is_some() { px(50.) } else { px(12.) })
-                    .w(px(300.))
-                    .max_w(relative(0.85))
-                    .occlude()
-                    .rounded_lg()
-                    .border_1()
-                    .border_color(rgb(0x2a2d37))
-                    .bg(rgb(0x181a1f))
-                    .p_1()
-                    .shadow_lg()
+                    .flex()
+                    .justify_end()
                     .on_action(cx.listener(|view, _: &DismissSearch, window, cx| {
                         view.search_open = false;
                         view.focus.focus(window, cx);
                         cx.notify();
                     }))
-                    .child(Input::new(&self.search)),
+                    .child(
+                        div()
+                            .w(px(300.))
+                            .max_w_full()
+                            .min_w_0()
+                            .occlude()
+                            .rounded_lg()
+                            .border_1()
+                            .border_color(rgb(0x2a2d37))
+                            .bg(rgb(0x181a1f))
+                            .p_1()
+                            .shadow_lg()
+                            .child(Input::new(&self.search)),
+                    ),
             );
         }
         if let Some(status) = &self.status {

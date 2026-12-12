@@ -1012,6 +1012,8 @@ impl Render for SftpBrowser {
         panel = panel.child(
             div()
                 .flex()
+                .flex_wrap()
+                .items_center()
                 .gap_1()
                 .child(
                     icon_button("sftp-up", "icons/arrow-up.svg", "Up")
@@ -1087,7 +1089,7 @@ impl Render for SftpBrowser {
                 })
                 .child(
                     div()
-                        .min_w_0()
+                        .min_w(px(92.))
                         .flex_1()
                         .child(Input::new(&self.filter).small()),
                 ),

@@ -5,7 +5,7 @@ fn main() {
             println!("cargo:rustc-link-arg=/STACK:8388608");
         }
         println!("cargo:rerun-if-changed=tabby.rc");
-        println!("cargo:rerun-if-changed=../../build/windows/icon.ico");
+        println!("cargo:rerun-if-changed=assets/tabby.ico");
         embed_resource::compile("tabby.rc", embed_resource::NONE)
             .manifest_required()
             .expect("embed Tabby's Windows icon");

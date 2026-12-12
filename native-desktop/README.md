@@ -2,7 +2,7 @@
 
 The Windows prototype uses GPUI Kit 0.13.0, GPUI Component 0.13.0, and the Kit's single GPUI engine, `gpui-pre` 0.3.16. The Kit selects the Direct3D 11 Windows backend. Its `application()` function constructs the native platform application and `open_window()` wraps the workspace in the Kit's `Root`.
 
-`tabby-terminal-core` owns ConPTY, the VT parser and 25,000-line scrollback. `tabby-desktop` embeds it through a path dependency. The existing addon in `tabby-terminal/native` also uses this same crate so both clients can be compared during migration. The native executable has a separate Cargo dependency graph with no Node, N-API, WebView2, or browser runtime.
+`tabby-terminal-core` owns ConPTY, the VT parser and 25,000-line scrollback. `tabby-desktop` embeds it through a path dependency. The Windows application builds directly from the Cargo workspace.
 
 ## Run on Windows
 
@@ -206,7 +206,7 @@ cargo tree --locked --manifest-path native-desktop/Cargo.toml --target x86_64-pc
 cargo run --release --locked --manifest-path native-desktop/Cargo.toml -p tabby-terminal-core --example burst
 ```
 
-The pure Rust burst fixture emits 250,000 colored log lines under ConPTY and stops when the VT snapshot includes the final marker. It checks that the scrollback ring holds 25,000 rows. It measures core drain time, bytes, reads, and parser time. For a comparison with the earlier interactive Electron result, run an equivalent producer with echo probes in both hosts and keep terminal geometry, machine, refresh rate, and build profile fixed.
+The pure Rust burst fixture emits 250,000 colored log lines under ConPTY and stops when the VT snapshot includes the final marker. It checks that the scrollback ring holds 25,000 rows. It measures core drain time, bytes, reads, and parser time. For comparisons between native builds, keep the workload, terminal geometry, machine, refresh rate, and build profile fixed.
 
 One Windows release run reached the final marker in 5.94 s and retained 25,000 rows. The reader spent 5.09 s inside pipe reads, including time waiting for the producer, 795 ms parsing, and 7.7 ms waiting for the grid lock. This run used the Rust producer without key probes. It points toward tracing producer writes and ConPTY delivery before changing the grid lock or LTO settings.
 

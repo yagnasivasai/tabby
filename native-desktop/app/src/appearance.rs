@@ -35,40 +35,40 @@ pub const NEW_TAB: &str = "tabby/plus.svg";
 pub const PROFILES: &str = "tabby/profiles.svg";
 
 const ASSETS: &[(&str, &[u8])] = &[
-    (LOGO, include_bytes!("../../../build/icons/32x32.png")),
-    ("tabby/git-bash.svg", include_bytes!("../../../tabby-electron/src/icons/git-bash.svg")),
+    (LOGO, include_bytes!("../assets/logo.png")),
+    ("tabby/git-bash.svg", include_bytes!("../assets/git-bash.svg")),
     ("tabby/lock.svg", br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></svg>"#),
     (
         NEW_TAB,
-        include_bytes!("../../../tabby-core/src/icons/plus.svg"),
+        include_bytes!("../assets/plus.svg"),
     ),
     (
         PROFILES,
-        include_bytes!("../../../tabby-core/src/icons/profiles.svg"),
+        include_bytes!("../assets/profiles.svg"),
     ),
     (
         "tabby/close.svg",
-        include_bytes!("../../../tabby-core/src/icons/times.svg"),
+        include_bytes!("../assets/times.svg"),
     ),
     (
         "tabby/tab-options.svg",
-        include_bytes!("../../../tabby-core/src/icons/tab-options.svg"),
+        include_bytes!("../assets/tab-options.svg"),
     ),
     (
         "tabby/cmd.svg",
-        include_bytes!("../../../tabby-electron/src/icons/cmd.svg"),
+        include_bytes!("../assets/cmd.svg"),
     ),
     (
         "tabby/powershell.svg",
-        include_bytes!("../../../tabby-electron/src/icons/powershell.svg"),
+        include_bytes!("../assets/powershell.svg"),
     ),
     (
         "tabby/powershell-core.svg",
-        include_bytes!("../../../tabby-electron/src/icons/powershell-core.svg"),
+        include_bytes!("../assets/powershell-core.svg"),
     ),
     (
         "tabby/serial.svg",
-        include_bytes!("../../../tabby-serial/src/icons/serial.svg"),
+        include_bytes!("../assets/serial.svg"),
     ),
 ];
 
@@ -108,7 +108,7 @@ pub fn install(cx: &mut App) {
     if let Err(error) = cx
         .text_system()
         .add_fonts(vec![Cow::Borrowed(include_bytes!(
-            "../../../tabby-terminal/src/fonts/SourceCodePro.ttf"
+            "../assets/SourceCodePro.ttf"
         ))])
     {
         eprintln!("Could not load Tabby's terminal font: {error}");

@@ -726,6 +726,9 @@ impl Workspace {
     }
 
     fn toggle_profiles(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.profiles_open {
+            self.remember_focus(window, cx);
+        }
         self.profiles_open = !self.profiles_open;
         self.clear_import_notice();
         if self.profiles_open {
@@ -1071,6 +1074,7 @@ impl Workspace {
                                     .ghost()
                                     .xsmall()
                                     .icon(Icon::default().path("tabby/close.svg"))
+                                    .tab_stop(active)
                                     .tooltip("Close tab")
                                     .accessibility_label("Close tab")
                                     .on_click(cx.listener(move |workspace, _, window, cx| {
@@ -1436,6 +1440,7 @@ impl Workspace {
                         Button::new("dismiss-import-notice")
                             .ghost()
                             .icon(Icon::default().path("tabby/close.svg"))
+                            .tooltip("Dismiss import message")
                             .accessibility_label("Dismiss import message")
                             .on_click(cx.listener(|workspace, _, _, cx| {
                                 workspace.clear_import_notice();
@@ -1623,7 +1628,12 @@ impl Workspace {
                     .ghost()
                     .small()
                     .icon(Icon::default().path("tabby/close.svg"))
-                    .accessibility_label("Close profiles")
+                    .tooltip_with_action(
+                        "Close connections",
+                        &DismissProfiles,
+                        Some("ProfilesDialog"),
+                    )
+                    .accessibility_label("Close connections")
                     .on_click(cx.listener(|workspace, _, window, cx| {
                         workspace.toggle_profiles(window, cx)
                     })),
@@ -1873,6 +1883,28 @@ fn workspace_smoke_test(
     Ok(())
 }
 
+fn check_visible_active_tab(
+    workspace: &Workspace,
+    window: &Window,
+    expected_width: Pixels,
+) -> bool {
+    let scroll = &workspace.tab_scroll;
+    let viewport = scroll.bounds();
+    let offset = scroll.offset().x;
+    let width = window.viewport_size().width;
+    let visible = scroll.bounds_for_item(workspace.active).is_some_and(|tab| {
+        tab.left() + offset >= viewport.left() - px(1.)
+            && tab.right() + offset <= viewport.right() + px(1.)
+    });
+    let resized = (width - expected_width).abs() <= px(2.);
+    println!(
+        "GPUI tab layout at {:?}, {:.0}% scaling: active tab visible = {visible}, expected width = {resized}",
+        width,
+        window.scale_factor() * 100.
+    );
+    visible && resized
+}
+
 fn main() {
     if std::env::args_os().any(|arg| arg == "--check-saved-logins") {
         match SavedLogins::load() {
@@ -1967,6 +1999,7 @@ fn main() {
                     size(px(1070.), px(700.)),
                     cx,
                 ))),
+                window_min_size: Some(size(px(490.), px(300.))),
                 ..TitleBar::window_options()
             };
             // Kit wraps the workspace in gpui-base's Root, shared by the components.
@@ -2111,8 +2144,27 @@ fn main() {
                                 println!("GPUI profile modal Tab, Shift+Tab, and Esc passed");
                             } else {
                                 eprintln!("GPUI profile modal focus smoke failed (Tab moved: {tab_moved}, Shift+Tab returned: {returned}, Esc closed: {})", !test_workspace.read(cx).profiles_open);
+                                cx.quit();
+                                return;
                             }
-                            cx.quit();
+                            let narrow = px(620.);
+                            window.resize(size(narrow, px(440.)));
+                            window.on_next_frame(move |window, cx| {
+                                if !check_visible_active_tab(test_workspace.read(cx), window, narrow) {
+                                    eprintln!("GPUI narrow workspace smoke failed");
+                                    cx.quit();
+                                    return;
+                                }
+                                let wide = px(1190.);
+                                test_workspace.update(cx, |workspace, cx| workspace.select_tab(0, window, cx));
+                                window.resize(size(wide, px(650.)));
+                                window.on_next_frame(move |window, cx| {
+                                    if !check_visible_active_tab(test_workspace.read(cx), window, wide) {
+                                        eprintln!("GPUI wide workspace smoke failed");
+                                    }
+                                    cx.quit();
+                                });
+                            });
                         });
                     });
                 }
